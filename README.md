@@ -357,12 +357,7 @@ The application assigns configurable weights to different suspicious conditions.
 An illustrative scoring formula:
 
 ```text
-Risk Score =
-    Amount Risk Score
-  + Time Risk Score
-  + Balance Risk Score
-  + Location Risk Score
-  + Frequency Risk Score
+Risk Score = Amount Risk Score + Time Risk Score + Balance Risk Score + Location Risk Score + Frequency Risk Score
 ```
 
 Each rule contributes points when its condition is satisfied.
@@ -457,7 +452,7 @@ http://127.0.0.1:8000/docs
 ### 6. Run the Frontend
 
 ```bash
-streamlit run app/frontend/dashboard.py
+python -m streamlit run app/frontend/dashboard.py
 ```
 
 The LedgerGuard dashboard will be available at:
