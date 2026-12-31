@@ -357,12 +357,7 @@ The application assigns configurable weights to different suspicious conditions.
 An illustrative scoring formula:
 
 ```text
-Risk Score =
-    Amount Risk Score
-  + Time Risk Score
-  + Balance Risk Score
-  + Location Risk Score
-  + Frequency Risk Score
+Risk Score = Amount Risk Score + Time Risk Score + Balance Risk Score + Location Risk Score + Frequency Risk Score
 ```
 
 Each rule contributes points when its condition is satisfied.
