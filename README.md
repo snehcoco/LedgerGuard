@@ -539,6 +539,4 @@ By combining deterministic fraud detection, semantic document retrieval, and coo
 
 ## License
 
-This project is developed for educational and research purposes.
-
-A suitable open-source license can be added when publishing the repository.
+This project is developed for educational and research purposes. It is under the MIT License.
