@@ -1,0 +1,4 @@
+transaction_id,account_id,amount,location,timestamp,transaction_type,account_balance
+TXN-001,ACC-001,75000,New York,2026-01-10 02:15:00,debit,120000
+TXN-002,ACC-002,250,London,2026-01-10 11:30:00,credit,5000
+TXN-003,ACC-003,15000,Mumbai,2026-01-10 23:45:00,transfer,18000
