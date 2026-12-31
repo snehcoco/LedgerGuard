@@ -452,7 +452,7 @@ http://127.0.0.1:8000/docs
 ### 6. Run the Frontend
 
 ```bash
-streamlit run app/frontend/dashboard.py
+python -m streamlit run app/frontend/dashboard.py
 ```
 
 The LedgerGuard dashboard will be available at:
