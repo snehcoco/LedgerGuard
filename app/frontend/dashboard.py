@@ -5,6 +5,8 @@ import plotly.express as px
 import requests
 import streamlit as st
 
+from app.frontend.investigation import render_investigation
+
 st.set_page_config(
     page_title="LedgerGuard",
     page_icon=":shield:",
@@ -28,6 +30,35 @@ def api_post(api_url: str, path: str, payload: dict):
     return response.json()
 
 
+def mark_reviewed(api_url: str, transaction_id: str) -> None:
+    try:
+        reviewed = api_post(
+            api_url,
+            f"/investigations/{transaction_id}/review",
+            {},
+        )
+        for state_key in ("investigations", "latest_batch_results"):
+            st.session_state[state_key] = [
+                {**item, **reviewed}
+                if item.get("transaction_id") == transaction_id
+                else item
+                for item in st.session_state[state_key]
+            ]
+        latest_transaction = st.session_state.latest_transaction_result
+        if (
+            latest_transaction
+            and latest_transaction.get("transaction_id") == transaction_id
+        ):
+            st.session_state.latest_transaction_result = {
+                **latest_transaction,
+                **reviewed,
+            }
+        st.success(f"Investigation {transaction_id} marked as reviewed.")
+        st.rerun()
+    except requests.RequestException as exc:
+        st.error(f"Could not update investigation status: {exc}")
+
+
 def load_investigations(api_url: str) -> list[dict]:
     try:
         return api_get(api_url, "/investigations")
@@ -37,6 +68,10 @@ def load_investigations(api_url: str) -> list[dict]:
 
 if "investigations" not in st.session_state:
     st.session_state.investigations = []
+if "latest_batch_results" not in st.session_state:
+    st.session_state.latest_batch_results = []
+if "latest_transaction_result" not in st.session_state:
+    st.session_state.latest_transaction_result = None
 
 st.title("LedgerGuard Fraud Monitoring")
 st.caption("Rule-based transaction monitoring with AI-assisted investigation")
@@ -82,13 +117,14 @@ metric_columns[3].metric("Awaiting Review", sum(
     if item.get("alert", {}).get("status") == "pending_review"
 ))
 
-submit_tab, upload_tab, investigations_tab = st.tabs([
-    "Submit Transaction",
-    "Upload CSV",
+submit_tab, investigations_tab = st.tabs([
+    "Submit Transactions",
     "Investigations",
 ])
 
 with submit_tab:
+    st.subheader("Analyze a single transaction")
+    st.caption("Enter transaction details to run an immediate risk assessment.")
     with st.form("transaction_form", clear_on_submit=False):
         col1, col2 = st.columns(2)
         with col1:
@@ -137,6 +173,7 @@ with submit_tab:
                     if item.get("transaction_id") != result["transaction_id"]
                 ]
                 st.session_state.investigations.append({**payload, **result})
+                st.session_state.latest_transaction_result = {**payload, **result}
                 st.success(
                     f"Transaction {result['transaction_id']} analysed: "
                     f"{result['risk_level']} risk"
@@ -145,15 +182,51 @@ with submit_tab:
             except requests.RequestException as exc:
                 st.error(f"Could not analyse transaction: {exc}")
 
-with upload_tab:
+    if st.session_state.latest_transaction_result:
+        render_investigation(st.session_state.latest_transaction_result)
+        latest_status = st.session_state.latest_transaction_result.get(
+            "alert", {}
+        ).get("status")
+        if latest_status == "pending_review":
+            transaction_id = st.session_state.latest_transaction_result[
+                "transaction_id"
+            ]
+            if st.button(
+                "Mark Latest Transaction Reviewed",
+                key=f"review_latest_{transaction_id}",
+            ):
+                mark_reviewed(api_url, transaction_id)
+
+    st.divider()
+    st.subheader("Analyze a CSV batch")
+    st.caption(
+        "Upload multiple transactions at once. You can review the latest batch "
+        "results here or open Investigations for the full history."
+    )
+    csv_template = (
+        "transaction_id,account_id,amount,location,account_balance,"
+        "timestamp,transaction_type\n"
+        "TXN-001,ACC-001,75000,New York,100000,"
+        "2026-01-10T02:15:00,debit\n"
+    )
+    st.download_button(
+        "Download CSV template",
+        data=csv_template,
+        file_name="ledgerguard_transactions_template.csv",
+        mime="text/csv",
+    )
     uploaded_file = st.file_uploader(
         "Upload transaction CSV",
         type=["csv"],
-        help="Required columns: transaction_id, account_id, amount, location, account_balance",
+        help=(
+            "Required columns: transaction_id, account_id, amount, location, "
+            "account_balance. Timestamp and transaction_type are optional."
+        ),
     )
     if uploaded_file:
         try:
             data = pd.read_csv(uploaded_file)
+            st.caption(f"{len(data)} transaction(s) found in the file.")
             st.dataframe(data, use_container_width=True)
 
             if st.button("Analyse Uploaded Transactions", type="primary"):
@@ -168,7 +241,7 @@ with upload_tab:
                 if missing:
                     st.error(f"Missing required columns: {', '.join(sorted(missing))}")
                 else:
-                    analysed = 0
+                    batch_results = []
                     for _, row in data.iterrows():
                         payload = {
                             "transaction_id": str(row["transaction_id"]),
@@ -195,15 +268,54 @@ with upload_tab:
                                 if item.get("transaction_id") != result["transaction_id"]
                             ]
                             st.session_state.investigations.append({**payload, **result})
-                            analysed += 1
+                            batch_results.append({**payload, **result})
                         except requests.RequestException as exc:
                             st.warning(
                                 f"Skipped {payload['transaction_id']}: {exc}"
                             )
-                    st.success(f"Analysed {analysed} transaction(s).")
-                    st.rerun()
+                    st.session_state.latest_batch_results = batch_results
+                    st.success(
+                        f"Analysed {len(batch_results)} of {len(data)} "
+                        "transaction(s)."
+                    )
+                    if batch_results:
+                        st.rerun()
         except Exception as exc:
             st.error(f"Could not read CSV: {exc}")
+
+    if st.session_state.latest_batch_results:
+        st.markdown("#### Latest batch results")
+        batch_results = st.session_state.latest_batch_results
+        batch_table = pd.DataFrame([
+            {
+                "Transaction ID": item.get("transaction_id"),
+                "Risk Score": item.get("risk_score", 0),
+                "Risk Level": item.get("risk_level", "Unknown"),
+                "Status": (
+                    str(item.get("alert", {}).get("status", "unknown"))
+                    .replace("_", " ")
+                    .title()
+                ),
+            }
+            for item in batch_results
+        ])
+        st.dataframe(batch_table, use_container_width=True, hide_index=True)
+        selected_batch_id = st.selectbox(
+            "View a batch investigation",
+            [item["transaction_id"] for item in batch_results],
+            key="latest_batch_investigation",
+        )
+        batch_report = next(
+            item for item in batch_results
+            if item["transaction_id"] == selected_batch_id
+        )
+        render_investigation(batch_report)
+        if batch_report.get("alert", {}).get("status") == "pending_review":
+            if st.button(
+                "Mark Batch Investigation Reviewed",
+                key=f"review_batch_{selected_batch_id}",
+            ):
+                mark_reviewed(api_url, selected_batch_id)
 
 with investigations_tab:
     search = st.text_input("Search by transaction ID")
@@ -234,7 +346,11 @@ with investigations_tab:
                 "Location": item.get("location", ""),
                 "Risk Score": item.get("risk_score", 0),
                 "Risk Level": item.get("risk_level"),
-                "Status": item.get("alert", {}).get("status", ""),
+                "Status": (
+                    str(item.get("alert", {}).get("status", ""))
+                    .replace("_", " ")
+                    .title()
+                ),
             }
             for item in filtered
         ])
@@ -265,7 +381,9 @@ with investigations_tab:
             item for item in filtered
             if item["transaction_id"] == selected_id
         )
-        st.subheader(f"Investigation Report: {selected_id}")
-        st.json(selected)
+        render_investigation(selected)
+        if selected.get("alert", {}).get("status") == "pending_review":
+            if st.button("Mark Reviewed", key=f"review_{selected_id}"):
+                mark_reviewed(api_url, selected_id)
     else:
         st.info("No transactions match the current filters.")

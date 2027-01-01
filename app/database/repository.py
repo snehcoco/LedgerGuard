@@ -28,3 +28,19 @@ def get_investigations() -> list[dict]:
 
 def get_investigation(transaction_id: str) -> dict | None:
     return _investigations.get(transaction_id)
+
+
+def mark_investigation_reviewed(transaction_id: str) -> dict | None:
+    investigation = _investigations.get(transaction_id)
+    if investigation is None:
+        return None
+
+    reviewed = {
+        **investigation,
+        "alert": {
+            **investigation.get("alert", {}),
+            "status": "reviewed",
+        },
+    }
+    _investigations[transaction_id] = reviewed
+    return reviewed

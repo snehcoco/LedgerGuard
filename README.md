@@ -128,6 +128,8 @@ An interactive dashboard provides an overview of transaction activity.
 - Transaction activity over time.
 
 **Additional Dashboard Features:**
+- Submit single transactions or upload a CSV batch from the Submit Transactions tab.
+- View the latest CSV batch results and investigation details without leaving that tab.
 - Search transactions using transaction IDs.
 - Filter transactions by risk level.
 - View individual transaction investigation reports.
@@ -140,7 +142,7 @@ LedgerGuard supports human oversight during fraud investigation.
 
 - High-risk transactions can be sent for manual verification.
 - Administrators can review AI-generated investigation reports.
-- Investigation statuses can be updated.
+- Mark investigations as reviewed from the dashboard.
 - Final decisions can be recorded.
 - Investigation history can be maintained for auditing.
 
