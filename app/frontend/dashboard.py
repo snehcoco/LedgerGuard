@@ -174,10 +174,12 @@ with submit_tab:
                 ]
                 st.session_state.investigations.append({**payload, **result})
                 st.session_state.latest_transaction_result = {**payload, **result}
+                investigations = load_investigations(api_url)
                 st.success(
                     f"Transaction {result['transaction_id']} analysed: "
                     f"{result['risk_level']} risk. "
-                    "Check the Investigations tab."
+                    "Check the Investigations tab to review the analysed "
+                    "transaction."
                 )
             except requests.RequestException as exc:
                 st.error(f"Could not analyse transaction: {exc}")
@@ -185,8 +187,8 @@ with submit_tab:
     st.divider()
     st.subheader("Analyze a CSV batch")
     st.caption(
-        "Upload multiple transactions at once. You can review the latest batch "
-        "results here or open Investigations for the full history."
+        "Upload multiple transactions at once. Results are available in the "
+        "Investigations tab."
     )
     csv_template = (
         "transaction_id,account_id,amount,location,account_balance,"
@@ -259,6 +261,7 @@ with submit_tab:
                                 f"Skipped {payload['transaction_id']}: {exc}"
                             )
                     st.session_state.latest_batch_results = batch_results
+                    investigations = load_investigations(api_url)
                     st.success(
                         f"Analysed {len(batch_results)} of {len(data)} "
                         "transaction(s). Check the Investigations tab to "
