@@ -3,7 +3,7 @@
 
 def format_status(status: str) -> str:
     if status == "pending_review":
-        return "Analyst Review Required"
+        return "Review Required"
     return str(status).replace("_", " ").title()
 
 
@@ -33,20 +33,3 @@ def render_investigation(report: dict) -> None:
         for column, (label, value) in zip(columns, detail_rows[start:start + 3]):
             column.write(f"**{label}**")
             column.write(value)
-
-    st.markdown("#### Triggered Rules")
-    triggered_rules = report.get("triggered_rules", [])
-    if triggered_rules:
-        for rule in triggered_rules:
-            st.markdown(
-                f"- **{rule.get('rule', 'Rule')}**: "
-                f"{rule.get('description', 'No description available.')}"
-            )
-    else:
-        st.write("No suspicious conditions were detected.")
-
-    st.markdown("#### Alert")
-    st.write(f"**Priority:** {alert.get('priority', 'Not available')}")
-
-    with st.expander("Raw investigation data"):
-        st.json(report)

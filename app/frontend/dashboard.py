@@ -176,26 +176,12 @@ with submit_tab:
                 st.session_state.latest_transaction_result = {**payload, **result}
                 st.success(
                     f"Transaction {result['transaction_id']} analysed: "
-                    f"{result['risk_level']} risk"
+                    f"{result['risk_level']} risk. "
+                    "Check the Investigations tab."
                 )
                 st.rerun()
             except requests.RequestException as exc:
                 st.error(f"Could not analyse transaction: {exc}")
-
-    if st.session_state.latest_transaction_result:
-        render_investigation(st.session_state.latest_transaction_result)
-        latest_status = st.session_state.latest_transaction_result.get(
-            "alert", {}
-        ).get("status")
-        if latest_status == "pending_review":
-            transaction_id = st.session_state.latest_transaction_result[
-                "transaction_id"
-            ]
-            if st.button(
-                "Mark Latest Transaction Reviewed",
-                key=f"review_latest_{transaction_id}",
-            ):
-                mark_reviewed(api_url, transaction_id)
 
     st.divider()
     st.subheader("Analyze a CSV batch")
@@ -276,44 +262,12 @@ with submit_tab:
                     st.session_state.latest_batch_results = batch_results
                     st.success(
                         f"Analysed {len(batch_results)} of {len(data)} "
-                        "transaction(s)."
+                        "transaction(s). Check the Investigations tab."
                     )
                     if batch_results:
                         st.rerun()
         except Exception as exc:
             st.error(f"Could not read CSV: {exc}")
-
-    if st.session_state.latest_batch_results:
-        st.markdown("#### Latest batch results")
-        batch_results = st.session_state.latest_batch_results
-        batch_table = pd.DataFrame([
-            {
-                "Transaction ID": item.get("transaction_id"),
-                "Risk Score": item.get("risk_score", 0),
-                "Risk Level": item.get("risk_level", "Unknown"),
-                "Status": format_status(
-                    str(item.get("alert", {}).get("status", "unknown"))
-                ),
-            }
-            for item in batch_results
-        ])
-        st.dataframe(batch_table, use_container_width=True, hide_index=True)
-        selected_batch_id = st.selectbox(
-            "View a batch investigation",
-            [item["transaction_id"] for item in batch_results],
-            key="latest_batch_investigation",
-        )
-        batch_report = next(
-            item for item in batch_results
-            if item["transaction_id"] == selected_batch_id
-        )
-        render_investigation(batch_report)
-        if batch_report.get("alert", {}).get("status") == "pending_review":
-            if st.button(
-                "Mark Batch Investigation Reviewed",
-                key=f"review_batch_{selected_batch_id}",
-            ):
-                mark_reviewed(api_url, selected_batch_id)
 
 with investigations_tab:
     search = st.text_input("Search by transaction ID")
