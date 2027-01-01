@@ -4,8 +4,6 @@
 def format_status(status: str) -> str:
     if status == "pending_review":
         return "Review Required"
-    if status == "closed":
-        return "Safe"
     return str(status).replace("_", " ").title()
 
 
