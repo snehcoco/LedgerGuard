@@ -526,13 +526,6 @@ The system maintains alerts for suspicious transactions and allows administrator
 
 ---
 
-## Project Objective
-
-The primary objective of LedgerGuard is to demonstrate how traditional rule-based transaction monitoring can be enhanced through Retrieval-Augmented Generation and Agentic AI.
-
-By combining deterministic fraud detection, semantic document retrieval, and coordinated AI agents, the application aims to provide a more transparent, informative, and explainable approach to financial transaction monitoring and fraud investigation.
-
----
 
 ## License
 
