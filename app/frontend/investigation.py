@@ -1,11 +1,17 @@
 """Streamlit view for investigation reports."""
 
 
+def format_status(status: str) -> str:
+    if status == "pending_review":
+        return "Analyst Review Required"
+    return str(status).replace("_", " ").title()
+
+
 def render_investigation(report: dict) -> None:
     import streamlit as st
 
     alert = report.get("alert", {})
-    status = str(alert.get("status", "unknown")).replace("_", " ").title()
+    status = format_status(str(alert.get("status", "unknown")))
 
     st.subheader(f"Investigation Report: {report.get('transaction_id', 'Unknown')}")
 

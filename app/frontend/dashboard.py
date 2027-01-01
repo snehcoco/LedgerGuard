@@ -5,7 +5,7 @@ import plotly.express as px
 import requests
 import streamlit as st
 
-from app.frontend.investigation import render_investigation
+from app.frontend.investigation import format_status, render_investigation
 
 st.set_page_config(
     page_title="LedgerGuard",
@@ -291,10 +291,8 @@ with submit_tab:
                 "Transaction ID": item.get("transaction_id"),
                 "Risk Score": item.get("risk_score", 0),
                 "Risk Level": item.get("risk_level", "Unknown"),
-                "Status": (
+                "Status": format_status(
                     str(item.get("alert", {}).get("status", "unknown"))
-                    .replace("_", " ")
-                    .title()
                 ),
             }
             for item in batch_results
@@ -346,10 +344,8 @@ with investigations_tab:
                 "Location": item.get("location", ""),
                 "Risk Score": item.get("risk_score", 0),
                 "Risk Level": item.get("risk_level"),
-                "Status": (
-                    str(item.get("alert", {}).get("status", ""))
-                    .replace("_", " ")
-                    .title()
+                "Status": format_status(
+                    str(item.get("alert", {}).get("status", "unknown"))
                 ),
             }
             for item in filtered
