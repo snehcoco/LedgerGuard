@@ -179,7 +179,6 @@ with submit_tab:
                     f"{result['risk_level']} risk. "
                     "Check the Investigations tab."
                 )
-                st.rerun()
             except requests.RequestException as exc:
                 st.error(f"Could not analyse transaction: {exc}")
 
@@ -262,10 +261,9 @@ with submit_tab:
                     st.session_state.latest_batch_results = batch_results
                     st.success(
                         f"Analysed {len(batch_results)} of {len(data)} "
-                        "transaction(s). Check the Investigations tab."
+                        "transaction(s). Check the Investigations tab to "
+                        "review the analysed transactions."
                     )
-                    if batch_results:
-                        st.rerun()
         except Exception as exc:
             st.error(f"Could not read CSV: {exc}")
 
