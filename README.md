@@ -329,7 +329,7 @@ LedgerGuard/
 │   ├── test_rag.py
 │   └── test_agents.py
 │
-├── .env.example
+├── .env
 ├── .gitignore
 ├── requirements.txt
 ├── README.md
