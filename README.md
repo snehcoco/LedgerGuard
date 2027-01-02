@@ -419,20 +419,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
-
-Create a `.env` file in the root directory.
-
-```env
-GROQ_API_KEY=your_groq_api_key
-LLM_MODEL=your_supported_model_name
-DATABASE_URL=sqlite:///./ledgerguard.db
-EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-VECTOR_STORE_PATH=./vector_store
-```
-
-Use the appropriate API key and supported model configuration for your chosen LLM provider.
-
 ### 5. Run the Backend
 
 ```bash
