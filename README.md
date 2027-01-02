@@ -419,7 +419,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 5. Run the Backend
+### 4. Run the Backend
 
 ```bash
 uvicorn app.backend.api:app --reload
@@ -437,7 +437,7 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
-### 6. Run the Frontend
+### 5. Run the Frontend
 
 ```bash
 python -m streamlit run app/frontend/dashboard.py
